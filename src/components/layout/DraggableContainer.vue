@@ -21,13 +21,13 @@ withDefaults(
 
 <template>
   <div
-    class="flex flex-col h-full w-full border dark:border-neutral-800 border-neutral-200 rounded-sm"
+    class="flex flex-col h-full w-full overflow-hidden border border-default bg-muted rounded-xl"
   >
     <div
-      class="drag-header py-1 px-2 dark:bg-neutral-800 bg-neutral-100 border-b border-neutral-300 dark:border-neutral-700"
+      class="drag-header py-1.5 px-3 text-sm font-medium text-toned bg-muted border-b border-default"
     >
       <slot name="header">
-        <div class="flex justify-center items-center gap-2">
+        <div class="flex justify-start items-center gap-2">
           {{ header }}
           <InfoBox v-if="infoText" :hint="infoText" />
         </div>

@@ -4,18 +4,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme static {
-      --color-brand-50: #DBFAFF;
-      --color-brand-100: #B8F4FF;
-      --color-brand-200: #75EAFF;
-      --color-brand-300: #2EE0FF;
-      --color-brand-400: #00C3E6;
-      --color-brand-500: #0089A1;
-      --color-brand-600: #006C80;
-      --color-brand-700: #005261;
-      --color-brand-800: #003842;
-      --color-brand-900: #001A1F;
-      --color-brand-950: #000D0F;
+  /* Exchange-style accent: yellow. 500 is the accent, 700 is the readable text tone on white. */
+  --color-brand-50: #FEF9E7;
+  --color-brand-100: #FDF0C3;
+  --color-brand-200: #FCE39A;
+  --color-brand-300: #FCD535;
+  --color-brand-400: #F8C61A;
+  --color-brand-500: #F0B90B;
+  --color-brand-600: #C99400;
+  --color-brand-700: #8F6A00;
+  --color-brand-800: #6E5000;
+  --color-brand-900: #3D2C00;
+  --color-brand-950: #241A00;
 
+  /* Exchange-style greys. Redefines Tailwind neutral, which Nuxt UI uses as its neutral palette. */
+  --color-neutral-50: #FAFAFA;
+  --color-neutral-100: #F5F5F5;
+  --color-neutral-200: #EAECEF;
+  --color-neutral-300: #B7BDC6;
+  --color-neutral-400: #848E9C;
+  --color-neutral-500: #707A8A;
+  --color-neutral-600: #474D57;
+  --color-neutral-700: #2B3139;
+  --color-neutral-800: #1E2329;
+  --color-neutral-900: #181A20;
+  --color-neutral-950: #0B0E11;
+
+  /* Up / down palettes built from the profit and loss colours, used for Nuxt UI success / error. */
+  --color-up-50: #E7FBF3;
+  --color-up-100: #C3F4E1;
+  --color-up-200: #8EEBC8;
+  --color-up-300: #55DFAA;
+  --color-up-400: #2BD496;
+  --color-up-500: #0ECB81;
+  --color-up-600: #0AA66A;
+  --color-up-700: #088254;
+  --color-up-800: #065F3D;
+  --color-up-900: #043D27;
+  --color-up-950: #022417;
+  --color-down-50: #FEECEF;
+  --color-down-100: #FDD0D6;
+  --color-down-200: #FBA5B0;
+  --color-down-300: #F87A8A;
+  --color-down-400: #F75F72;
+  --color-down-500: #F6465D;
+  --color-down-600: #D9304A;
+  --color-down-700: #B0233A;
+  --color-down-800: #85192B;
+  --color-down-900: #570F1C;
+  --color-down-950: #330810;
+
+  /* Be Vietnam Pro: open-source sans drawn for Vietnamese diacritics. */
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
@@ -50,8 +90,27 @@
      Don't add scrollbar-color to the theme transition - WebKit flickers. */
   scrollbar-color: var(--ui-text-muted) transparent;
   /* default profit loss colors, can be overridden by custom style */
-  --color-profit: #12bb7b;
-  --color-loss: #ef5350;
+  --color-profit: #0ECB81;
+  --color-loss: #F6465D;
+}
+
+/* Semantic overrides (unlayered, so they win over Nuxt UI's @layer theme).
+   Dark: page #0B0E11, panels #181A20, raised #1E2329, lines #2B3139, yellow accent with dark text on it.
+   Light: accent text uses the darker gold so it stays readable on white. */
+:root {
+  --ui-radius: 0.5rem;
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-bg-muted: var(--ui-color-neutral-50);
+}
+:root.dark {
+  --ui-primary: var(--ui-color-primary-500);
+  --ui-bg: var(--ui-color-neutral-950);
+  --ui-bg-muted: var(--ui-color-neutral-900);
+  --ui-bg-elevated: var(--ui-color-neutral-800);
+  --ui-bg-accented: var(--ui-color-neutral-700);
+  --ui-border: var(--ui-color-neutral-700);
+  --ui-border-muted: var(--ui-color-neutral-800);
+  --ui-text-inverted: var(--ui-color-neutral-950);
 }
 
 :root.dark {
@@ -73,6 +132,9 @@ body.ft-theme-transition *:after {
 html {
     /*  Set the default font size to 14px */
     font-size: 14px;
+    font-family: var(--font-sans);
+    /* Prices and amounts line up in columns. */
+    font-variant-numeric: tabular-nums;
 }
 
 .vue-grid-item {

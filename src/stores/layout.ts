@@ -22,11 +22,15 @@ export enum DashboardLayout {
 // Define default layouts
 const DEFAULT_TRADING_LAYOUT: GridItemData[] = [
   { i: TradeLayout.multiPane, x: 0, y: 0, w: 3, h: 35 },
-  { i: TradeLayout.chartView, x: 3, y: 0, w: 9, h: 14 },
-  { i: TradeLayout.tradeDetail, x: 3, y: 19, w: 9, h: 6 },
-  { i: TradeLayout.openTrades, x: 3, y: 14, w: 9, h: 5 },
-  { i: TradeLayout.tradeHistory, x: 3, y: 25, w: 9, h: 10 },
+  { i: TradeLayout.chartView, x: 3, y: 0, w: 9, h: 22 },
+  // Open trades, history and trade detail share one tabbed panel (openTrades);
+  // the other two slots stay in the list (h: 0) so stored layouts keep their shape.
+  { i: TradeLayout.openTrades, x: 3, y: 22, w: 9, h: 13 },
+  { i: TradeLayout.tradeDetail, x: 3, y: 35, w: 9, h: 0 },
+  { i: TradeLayout.tradeHistory, x: 3, y: 35, w: 9, h: 0 },
 ];
+/** Bump when DEFAULT_TRADING_LAYOUT changes shape, so stored layouts are reset once. */
+const TRADING_LAYOUT_VERSION = 2;
 
 // Currently only multiPane is visible
 const DEFAULT_TRADING_LAYOUT_SM: GridItemData[] = [
@@ -103,6 +107,9 @@ export const useLayoutStore = defineStore(
   () => {
     const dashboardLayout = ref<GridItemData[]>(deepClone(DEFAULT_DASHBOARD_LAYOUT));
     const tradingLayout = ref<GridItemData[]>(deepClone(DEFAULT_TRADING_LAYOUT));
+    // Starts below TRADING_LAYOUT_VERSION: stored state without this key keeps the ref default
+    // (persistedstate hydrates with $patch), so afterHydrate must see an old version to migrate.
+    const tradingLayoutVersion = ref(1);
     const layoutLocked = ref(true);
 
     const getDashboardLayoutSm = computed(() => [...DEFAULT_DASHBOARD_LAYOUT_SM]);
@@ -110,6 +117,7 @@ export const useLayoutStore = defineStore(
 
     function resetTradingLayout() {
       tradingLayout.value = deepClone(DEFAULT_TRADING_LAYOUT);
+      tradingLayoutVersion.value = TRADING_LAYOUT_VERSION;
     }
 
     function resetDashboardLayout() {
@@ -119,6 +127,7 @@ export const useLayoutStore = defineStore(
     return {
       dashboardLayout,
       tradingLayout,
+      tradingLayoutVersion,
       layoutLocked,
       getDashboardLayoutSm,
       getTradingLayoutSm,
@@ -145,10 +154,12 @@ export const useLayoutStore = defineStore(
           typeof context.store.tradingLayout === 'string' ||
           context.store.tradingLayout.length === 0 ||
           typeof context.store.tradingLayout[0]['i'] === 'string' ||
-          context.store.tradingLayout.length < DEFAULT_TRADING_LAYOUT.length
+          context.store.tradingLayout.length < DEFAULT_TRADING_LAYOUT.length ||
+          (context.store.tradingLayoutVersion ?? 1) < TRADING_LAYOUT_VERSION
         ) {
           console.log('loading trading Layout from default.');
           context.store.tradingLayout = deepClone(DEFAULT_TRADING_LAYOUT);
+          context.store.tradingLayoutVersion = TRADING_LAYOUT_VERSION;
         }
       },
     },

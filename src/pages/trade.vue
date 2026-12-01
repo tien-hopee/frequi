@@ -32,14 +32,6 @@ const gridLayoutOpenTrades = computed(() => {
   return findGridLayout(gridLayoutData.value, TradeLayout.openTrades);
 });
 
-const gridLayoutTradeHistory = computed(() => {
-  return findGridLayout(gridLayoutData.value, TradeLayout.tradeHistory);
-});
-
-const gridLayoutTradeDetail = computed(() => {
-  return findGridLayout(gridLayoutData.value, TradeLayout.tradeDetail);
-});
-
 const gridLayoutChartView = computed(() => {
   return findGridLayout(gridLayoutData.value, TradeLayout.chartView);
 });
@@ -59,7 +51,21 @@ function refreshOHLCV(pair: string, columns: string[]) {
 }
 
 const { t } = useI18n();
+const isBinanceBot = useIsBinanceBot();
+const chartMode = useStorage<'market' | 'strategy'>('ftTradeChartMode', 'market');
+const marketPair = useMarketPair();
+const showMarketChart = computed(() => isBinanceBot.value && chartMode.value === 'market');
 
+const tradesTab = ref<'open' | 'history'>('open');
+const tradesTabItems = computed<TabsItem[]>(() => [
+  {
+    slot: 'open',
+    value: 'open',
+    label: `${t('trade.tabTrades')} (${botStore.activeBot.openTrades.length})`,
+    icon: 'i-mdi-format-list-bulleted',
+  },
+  { slot: 'history', value: 'history', label: t('trade.tabHistory'), icon: 'i-mdi-history' },
+]);
 const tradingTabItems = computed<TabsItem[]>(() => {
   const showText = settingsStore.multiPaneButtonsShowText;
   return [
@@ -69,6 +75,16 @@ const tradingTabItems = computed<TabsItem[]>(() => {
       label: showText ? t('trade.pairsCombined') : undefined,
       icon: 'i-mdi-view-list',
     },
+    ...(isBinanceBot.value
+      ? [
+          {
+            slot: 'market-data',
+            value: 'market-data',
+            label: showText ? t('market.tab') : undefined,
+            icon: 'i-mdi-chart-box-outline',
+          },
+        ]
+      : []),
     {
       slot: 'general',
       value: 'general',
@@ -116,7 +132,7 @@ const tradingTabItems = computed<TabsItem[]>(() => {
     :row-height="50"
     :layout="gridLayoutData"
     :vertical-compact="false"
-    :margin="[1, 1]"
+    :margin="[8, 8]"
     :responsive-layouts="responsiveGridLayouts"
     :is-resizable="!isLayoutLocked"
     :is-draggable="!isLayoutLocked"
@@ -137,9 +153,7 @@ const tradingTabItems = computed<TabsItem[]>(() => {
         drag-allow-from=".drag-header"
       >
         <DraggableContainer :header="t('trade.multiPane')">
-          <div class="mt-1 flex justify-center">
-            <BotControls class="mt-1 mb-2" />
-          </div>
+          <BotControls class="px-2 pt-2 pb-1" />
           <UTabs color="neutral" :items="tradingTabItems" variant="link" default-value="pairs">
             <template #pairs>
               <PairSummary
@@ -147,6 +161,9 @@ const tradingTabItems = computed<TabsItem[]>(() => {
                 :current-locks="botStore.activeBot.activeLocks"
                 :trades="botStore.activeBot.openTrades"
               />
+            </template>
+            <template #market-data>
+              <MarketDataPanel />
             </template>
             <template #general>
               <BotStatus />
@@ -177,62 +194,34 @@ const tradingTabItems = computed<TabsItem[]>(() => {
         :y="gridLayoutOpenTrades.y"
         :w="gridLayoutOpenTrades.w"
         :h="gridLayoutOpenTrades.h"
-        drag-allow-from=".drag-header"
-      >
-        <DraggableContainer :header="t('trade.openTrades')">
-          <TradeList
-            class="open-trades"
-            :trades="botStore.activeBot.openTrades"
-            :title="t('trade.openTradesTitle')"
-            :active-trades="true"
-            :empty-text="t('trade.noOpenTrades')"
-          />
-        </DraggableContainer>
-      </GridItem>
-      <GridItem
-        v-if="gridLayoutTradeHistory.h !== 0"
-        v-bind="gridItemProps"
-        :i="gridLayoutTradeHistory.i"
-        :x="gridLayoutTradeHistory.x"
-        :y="gridLayoutTradeHistory.y"
-        :w="gridLayoutTradeHistory.w"
-        :h="gridLayoutTradeHistory.h"
-        drag-allow-from=".drag-header"
-      >
-        <DraggableContainer :header="t('trade.closedTrades')">
-          <TradeList
-            class="trade-history"
-            :trades="botStore.activeBot.closedTrades"
-            :title="t('trade.tradeHistory')"
-            :show-filter="true"
-            :empty-text="t('trade.noClosedTrades')"
-          />
-        </DraggableContainer>
-      </GridItem>
-      <GridItem
-        v-if="
-          botStore.activeBot.detailTradeId &&
-          botStore.activeBot.tradeDetail &&
-          gridLayoutTradeDetail.h !== 0
-        "
-        v-bind="gridItemProps"
-        :i="gridLayoutTradeDetail.i"
-        :x="gridLayoutTradeDetail.x"
-        :y="gridLayoutTradeDetail.y"
-        :w="gridLayoutTradeDetail.w"
-        :h="gridLayoutTradeDetail.h"
         :min-h="4"
         drag-allow-from=".drag-header"
       >
-        <DraggableContainer :header="t('trade.tradeDetail')">
-          <TradeDetail
-            :trade="botStore.activeBot.tradeDetail"
-            :stake-currency="botStore.activeBot.stakeCurrency"
-          />
+        <DraggableContainer :header="t('trade.tradesPanel')">
+          <UTabs v-model="tradesTab" :items="tradesTabItems" variant="link" class="w-full">
+            <template #open>
+              <TradeList
+                class="open-trades"
+                :trades="botStore.activeBot.openTrades"
+                :title="t('trade.openTradesTitle')"
+                :active-trades="true"
+                :empty-text="t('trade.noOpenTrades')"
+              />
+            </template>
+            <template #history>
+              <TradeList
+                class="trade-history"
+                :trades="botStore.activeBot.closedTrades"
+                :title="t('trade.tradeHistory')"
+                :show-filter="true"
+                :empty-text="t('trade.noClosedTrades')"
+              />
+            </template>
+          </UTabs>
         </DraggableContainer>
       </GridItem>
       <GridItem
-        v-if="gridLayoutTradeDetail.h !== 0"
+        v-if="gridLayoutChartView.h !== 0"
         v-bind="gridItemProps"
         :i="gridLayoutChartView.i"
         :x="gridLayoutChartView.x"
@@ -243,7 +232,35 @@ const tradingTabItems = computed<TabsItem[]>(() => {
         drag-allow-from=".drag-header"
       >
         <DraggableContainer :header="t('trade.chart')">
+          <template v-if="isBinanceBot" #header>
+            <div class="flex items-center gap-3">
+              <span>{{ t('trade.chart') }}</span>
+              <div class="flex gap-1" role="group">
+                <button
+                  v-for="mode in ['market', 'strategy'] as const"
+                  :key="mode"
+                  type="button"
+                  class="px-2 rounded-md text-xs transition-colors"
+                  :class="
+                    chartMode === mode
+                      ? 'bg-elevated text-primary font-semibold'
+                      : 'text-muted hover:text-default'
+                  "
+                  :aria-pressed="chartMode === mode"
+                  @click="chartMode = mode"
+                >
+                  {{ mode === 'market' ? t('market.modeMarket') : t('market.modeStrategy') }}
+                </button>
+              </div>
+            </div>
+          </template>
+          <MarketChart
+            v-if="showMarketChart"
+            :pair="marketPair"
+            :trades="botStore.activeBot.allTrades"
+          />
           <CandleChartContainer
+            v-else
             :available-pairs="botStore.activeBot.whitelist"
             :historic-view="!!false"
             :timeframe="botStore.activeBot.timeframe"
@@ -255,4 +272,5 @@ const tradingTabItems = computed<TabsItem[]>(() => {
       </GridItem>
     </template>
   </GridLayout>
+  <TradeDetailModal />
 </template>

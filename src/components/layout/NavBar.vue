@@ -225,7 +225,7 @@ function editBotLogin(botId: string) {
 
 <template>
   <header>
-    <div class="flex border-b border-primary">
+    <div class="flex border-b border-default bg-muted">
       <RouterLink class="ms-2 flex flex-row items-center pe-2 gap-2" exact to="/">
         <AppIcon class="h-9 w-9" />
         <AppText class="md:hidden lg:inline" />
@@ -255,20 +255,17 @@ function editBotLogin(botId: string) {
             <i-mdi-run-fast />
             <i-mdi-alert />
           </div>
-          <div class="hidden md:flex md:flex-nowrap items-center nav-item me-2">
-            <span class="text-sm me-2" :title="t('nav.botName')">
-              {{ (botStore.activeBot && botStore.activeBot.botName) || t('nav.noBotSelected') }}
-            </span>
-            <BotEntry
-              v-if="botStore.selectedBotObj"
-              :bot="botStore.selectedBotObj"
-              noButtons
-              no-text
-              @edit-login="editBotLogin"
+          <div class="hidden md:flex items-center gap-2 me-3">
+            <BotSwitcher />
+            <UButton
+              v-if="botStore.selectedBotObj && !botStore.activeBot.isBotLoggedIn"
+              color="warning"
+              variant="soft"
+              size="sm"
+              icon="i-mdi-login"
+              :label="t('nav.loginAgain')"
+              @click="editBotLogin(botStore.selectedBotObj.botId)"
             />
-            <BotSelect />
-
-            <ReloadControl class="me-3" :title="t('nav.reloadControlTitle')" />
           </div>
           <div v-if="botStore.hasBots" class="flex items-center">
             <!-- Hide dropdown on xs, instead show below  -->

@@ -63,58 +63,91 @@ async function handleForceEntry() {
     pair: botStore.activeBot.selectedPair,
   });
 }
+
+const { t } = useI18n();
+
+const NEUTRAL = 'text-toned bg-elevated hover:bg-accented enabled:hover:text-highlighted';
+const actions = computed(() => {
+  const bot = botStore.activeBot;
+  const trading = bot.isTrading;
+  return [
+    {
+      key: 'start',
+      icon: 'i-mdi-play',
+      label: t('botControls.start'),
+      hint: t('botControls.startHint'),
+      tone: NEUTRAL,
+      disabled: !trading || isRunning.value,
+      run: () => bot.startBot(),
+    },
+    {
+      key: 'pause',
+      icon: 'i-mdi-pause',
+      label: t('botControls.pauseBuy'),
+      hint: t('botControls.pauseBuyHint'),
+      tone: NEUTRAL,
+      disabled: !trading || !isRunning.value,
+      run: handleStopBuy,
+    },
+    {
+      key: 'stop',
+      icon: 'i-mdi-stop',
+      label: t('botControls.stop'),
+      hint: t('botControls.stopHint'),
+      tone: NEUTRAL,
+      disabled: !trading || !isRunning.value,
+      run: handleStopBot,
+    },
+    {
+      key: 'reload',
+      icon: 'i-mdi-reload',
+      label: t('botControls.reload'),
+      hint: t('botControls.reloadHint'),
+      tone: NEUTRAL,
+      disabled: !trading,
+      run: handleReloadConfig,
+    },
+    {
+      key: 'exit',
+      icon: 'i-mdi-close-box-multiple',
+      label: t('botControls.exitAll'),
+      hint: t('botControls.exitAllHint'),
+      tone: 'text-(--color-loss) bg-(--color-loss)/10 hover:bg-(--color-loss)/20',
+      disabled: !trading,
+      run: handleForceExit,
+    },
+    ...(bot.botState?.force_entry_enable
+      ? [
+          {
+            key: 'enter',
+            icon: 'i-mdi-plus-box-multiple-outline',
+            label: t('botControls.forceEnter'),
+            hint: t('botControls.forceEnterHint'),
+            tone: 'text-primary bg-primary/10 hover:bg-primary/20',
+            disabled: !trading || !isRunning.value,
+            run: handleForceEntry,
+          },
+        ]
+      : []),
+  ];
+});
 </script>
 
 <template>
-  <div class="flex flex-row gap-1">
-    <UButton
-      size="xl"
-      color="neutral"
-      :disabled="!botStore.activeBot.isTrading || isRunning"
-      title="Start Trading"
-      icon="mdi:play"
-      @click="botStore.activeBot.startBot()"
-    />
-    <UButton
-      size="xl"
-      color="neutral"
-      :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Stop Trading - Also stops handling open trades."
-      icon="mdi:stop"
-      @click="handleStopBot()"
-    />
-    <UButton
-      size="xl"
-      color="neutral"
-      :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Pause (StopBuy) - Freqtrade will continue to handle open trades, but will not enter new trades or increase position sizes."
-      icon="mdi:pause"
-      @click="handleStopBuy()"
-    />
-    <UButton
-      size="xl"
-      color="neutral"
-      :disabled="!botStore.activeBot.isTrading"
-      title="Reload Config - reloads configuration including strategy, resetting all settings changed on the fly."
-      icon="mdi:reload"
-      @click="handleReloadConfig()"
-    />
-    <UButton
-      color="neutral"
-      size="xl"
-      :disabled="!botStore.activeBot.isTrading"
-      title="Force exit all"
-      icon="mdi:close-box-multiple"
-      @click="handleForceExit()"
-    />
-    <UButton
-      v-if="botStore.activeBot.botState && botStore.activeBot.botState.force_entry_enable"
-      size="xl"
-      color="neutral"
-      :disabled="!botStore.activeBot.isTrading || !isRunning"
-      title="Force enter - Immediately enter a trade at an optional price. Exits are then handled according to strategy rules."
-      icon="mdi:plus-box-multiple-outline"
-      @click="handleForceEntry"
-    />
+  <div class="grid grid-cols-6 gap-1">
+    <button
+      v-for="action in actions"
+      :key="action.key"
+      type="button"
+      class="flex flex-col items-center justify-center gap-1 rounded-lg py-2 text-xs font-medium transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+      :class="action.tone"
+      :disabled="action.disabled"
+      :title="action.hint"
+      :aria-label="action.hint"
+      @click="action.run()"
+    >
+      <UIcon :name="action.icon" class="size-5" />
+      <span class="leading-none">{{ action.label }}</span>
+    </button>
   </div>
 </template>

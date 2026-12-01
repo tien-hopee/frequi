@@ -31,11 +31,12 @@ const profitString = computed((): string => {
 
 <template>
   <div
-    class="flex justify-between items-center ps-2 pe-1 rounded-sm border-2 border-solid"
+    class="flex justify-between items-center gap-1 ps-2 pe-2 py-0.5 rounded-md font-medium"
     :class="{
-      'profit-pill-profit': isProfitable === true,
-      'profit-pill': isProfitable === false,
-      'border-neutral-500': isProfitable === null,
+      'profit-pill-profit bg-(--color-profit)/12 text-(--color-profit)': isProfitable === true,
+      'profit-pill bg-(--color-loss)/12 text-(--color-loss)': isProfitable === false,
+      // State marker classes (profit-pill*, border-neutral-500) are kept for tests and custom CSS.
+      'border-neutral-500 bg-accented text-toned': isProfitable === null,
     }"
     :title="profitDesc"
   >
@@ -53,12 +54,3 @@ const profitString = computed((): string => {
     </div>
   </div>
 </template>
-
-<style scoped lang="css">
-.profit-pill {
-  border-color: var(--color-loss);
-}
-.profit-pill-profit {
-  border-color: var(--color-profit);
-}
-</style>

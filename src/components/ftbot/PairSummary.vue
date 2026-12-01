@@ -29,6 +29,16 @@ const props = withDefaults(
   },
 );
 const botStore = useBotStore();
+const { t } = useI18n();
+const isBinanceBot = useIsBinanceBot();
+const { tickerFor } = useBinanceTickers(
+  () => props.pairlist,
+  () => isBinanceBot.value && !props.backtestMode,
+);
+
+function formatChange(changePercent: number): string {
+  return `${changePercent > 0 ? '+' : ''}${formatPercent(changePercent / 100, 2)}`;
+}
 
 const filterText = ref('');
 const combinedPairList = computed(() => {
@@ -117,31 +127,52 @@ const combinedPairList = computed(() => {
         id="trade-filter"
         v-model="filterText"
         type="text"
-        placeholder="Filter"
+        :placeholder="t('trade.filterPairs')"
+        icon="i-mdi-magnify"
         class="w-full"
       />
     </div>
-    <ul
-      class="divide-y divide-neutral-300 dark:divide-neutral-700 divide-solid border-x border-y rounded-sm border-neutral-300 dark:border-neutral-700"
-    >
+    <ul class="flex flex-col gap-0.5">
       <li
         v-for="comb in combinedPairList"
         :key="comb.pair"
         button
-        class="flex cursor-pointer last:rounded-b justify-between items-center px-1 py-1.5"
-        :class="{
-          'bg-primary dark:bg-primary-700 dark:border-primary text-white':
-            comb.pair === botStore.activeBot.selectedPair,
-        }"
+        class="flex cursor-pointer justify-between items-center gap-2 rounded-lg border-s-2 px-3 py-2 transition-colors"
+        :class="
+          comb.pair === botStore.activeBot.selectedPair
+            ? 'border-primary bg-elevated text-highlighted'
+            : 'border-transparent hover:bg-elevated/60'
+        "
         :title="`${formatPriceCurrency(comb.profitAbs, botStore.activeBot.stakeCurrency, botStore.activeBot.stakeCurrencyDecimals)} - ${comb.pair} - ${comb.tradeCount} trades`"
         @click="botStore.activeBot.selectedPair = comb.pair"
       >
-        <div class="flex items-center gap-2">
-          {{ comb.pair }}
+        <div class="flex items-center gap-2 min-w-0">
+          <CoinIcon :symbol="splitTradePair(comb.pair).baseCurrency" :size="20" />
+          <span class="font-semibold">{{ splitTradePair(comb.pair).baseCurrency }}</span>
+          <span class="-ms-1.5 text-xs text-muted"
+            >/{{ splitTradePair(comb.pair).quoteCurrency }}</span
+          >
           <span v-if="comb.locks" :title="comb.lockReason"> <i-mdi-lock /> </span>
         </div>
 
-        <TradeProfit v-if="comb.trade && !backtestMode" :trade="comb.trade" />
+        <div class="flex items-center gap-2 ms-auto">
+          <template v-if="tickerFor(comb.pair)">
+            <span
+              class="flex items-center gap-2 text-sm"
+              :class="
+                tickerFor(comb.pair)!.changePercent >= 0
+                  ? 'text-(--color-profit)'
+                  : 'text-(--color-loss)'
+              "
+            >
+              <span class="font-medium">{{ formatPrice(tickerFor(comb.pair)!.lastPrice, 8) }}</span>
+              <span class="w-16 text-end">{{
+                formatChange(tickerFor(comb.pair)!.changePercent)
+              }}</span>
+            </span>
+          </template>
+          <TradeProfit v-if="comb.trade && !backtestMode" :trade="comb.trade" />
+        </div>
         <ProfitPill
           v-if="backtestMode && comb.tradeCount > 0"
           :profit-ratio="comb.profit"

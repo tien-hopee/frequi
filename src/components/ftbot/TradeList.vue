@@ -43,37 +43,33 @@ function isLeveraged(trade: Trade) {
   return trade.trading_mode !== undefined && trade.trading_mode !== 'spot';
 }
 
-const tableFields = ref([
+const { t } = useI18n();
+
+const tableFields = computed(() => [
+  ...(props.multiBotView ? [{ field: 'botName', header: t('tradeTable.bot') }] : []),
   { field: 'trade_id', header: 'ID' },
-  { field: 'pair', header: 'Pair' },
-  { field: 'amount', header: 'Amount' },
+  { field: 'pair', header: t('tradeTable.pair') },
+  { field: 'amount', header: t('tradeTable.amount') },
   props.activeTrades
-    ? { field: 'stake_amount', header: 'Stake amount' }
-    : { field: 'max_stake_amount', header: 'Total stake amount' },
-  {
-    field: 'open_rate',
-    header: 'Open rate',
-  },
+    ? { field: 'stake_amount', header: t('tradeTable.stakeAmount') }
+    : { field: 'max_stake_amount', header: t('tradeTable.totalStakeAmount') },
+  { field: 'open_rate', header: t('tradeTable.openRate') },
   {
     field: props.activeTrades ? 'current_rate' : 'close_rate',
-    header: props.activeTrades ? 'Current rate' : 'Close rate',
+    header: props.activeTrades ? t('tradeTable.currentRate') : t('tradeTable.closeRate'),
   },
   {
     field: 'profit',
-    header: props.activeTrades ? 'Current profit %' : 'Profit %',
+    header: props.activeTrades ? t('tradeTable.currentProfit') : t('tradeTable.profit'),
   },
-  { field: 'open_timestamp', header: 'Open date' },
+  { field: 'open_timestamp', header: t('tradeTable.openDate') },
   ...(props.activeTrades
     ? [{ field: 'actions', header: '' }]
     : [
-        { field: 'close_timestamp', header: 'Close date' },
-        { field: 'exit_reason', header: 'Close Reason' },
+        { field: 'close_timestamp', header: t('tradeTable.closeDate') },
+        { field: 'exit_reason', header: t('tradeTable.exitReason') },
       ]),
 ]);
-
-if (props.multiBotView) {
-  tableFields.value.unshift({ field: 'botName', header: 'Bot' });
-}
 
 const tableColumns = computed<TableColumn<Trade>[]>(() =>
   tableFields.value.map((f) => ({ accessorKey: f.field, header: f.header })),
@@ -276,7 +272,7 @@ const rowSelection = computed({
     </UTable>
 
     <div v-if="showFilter" class="flex justify-end gap-2 p-2">
-      <UInput v-model="filterText" placeholder="Filter" class="w-64" />
+      <UInput v-model="filterText" :placeholder="t('tradeTable.filter')" class="w-64" />
     </div>
     <div v-if="!activeTrades" class="flex justify-end border-t border-default pt-2">
       <UPagination

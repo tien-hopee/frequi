@@ -5,10 +5,13 @@ export enum ColorPreferences {
   RED_UP = 'redUp',
 }
 
-const COLOR_GREEN = '#26A69A';
-const COLOR_RED = '#EF5350';
-const COLOR_PROFIT = '#12bb7b';
-const COLOR_LOSS = '#ef5350';
+const COLOR_GREEN = '#0ECB81';
+const COLOR_RED = '#F6465D';
+const COLOR_PROFIT = '#0ECB81';
+const COLOR_LOSS = '#F6465D';
+// Darker tones keep profit/loss text readable on light backgrounds (>= 4.5:1 on #FAFAFA).
+const COLOR_PROFIT_LIGHT = '#007A50';
+const COLOR_LOSS_LIGHT = '#C7243F';
 
 export const useColorStore = defineStore(
   'colorStore',
@@ -16,8 +19,11 @@ export const useColorStore = defineStore(
     const colorPreference = ref(ColorPreferences.GREEN_UP);
     const colorUp = ref(COLOR_GREEN);
     const colorDown = ref(COLOR_RED);
-    const colorProfit = ref(COLOR_PROFIT);
-    const colorLoss = ref(COLOR_LOSS);
+    const settingsStore = useSettingsStore();
+    const colorProfit = computed(() =>
+      settingsStore.isDarkTheme ? COLOR_PROFIT : COLOR_PROFIT_LIGHT,
+    );
+    const colorLoss = computed(() => (settingsStore.isDarkTheme ? COLOR_LOSS : COLOR_LOSS_LIGHT));
 
     const cssVars = computed(() => {
       return {

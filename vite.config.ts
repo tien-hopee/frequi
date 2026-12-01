@@ -38,8 +38,10 @@ export default defineConfig({
       ui: {
         colors: {
           primary: 'brand',
+          success: 'up',
+          error: 'down',
           // slate, gray or mist
-          neutral: 'mist',
+          neutral: 'neutral',
         },
         alert: {
           defaultVariants: {
@@ -47,8 +49,9 @@ export default defineConfig({
           },
         },
         button: {
+          // Soft = tinted block without a ring; reads as a button, not an input.
           defaultVariants: {
-            variant: 'subtle',
+            variant: 'soft',
           },
         },
         table: {

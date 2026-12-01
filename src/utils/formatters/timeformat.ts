@@ -47,6 +47,14 @@ export function timestampmsOrNa(ts: number | Date | null): string {
 }
 
 /**
+ * Format a timestamp with a date-fns pattern in the UI timezone (e.g. 'HH:mm', 'MM-dd HH:mm').
+ * @param ts Timestamp as number or date (in utc!!)
+ */
+export function timestampWithPattern(ts: number | Date, pattern: string): string {
+  return formatDate(toDate(ts), pattern);
+}
+
+/**
  * Convert a timestamp / Date object to String
  * @param ts Timestamp as number or date (in utc!!)
  * @param timezone timezone to use
