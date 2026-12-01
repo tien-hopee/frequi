@@ -96,29 +96,46 @@ onUnmounted(() => {
   }
 });
 
-const resultTabs: TabsItem[] = [
-  { slot: 'overview', value: 'overview', label: 'Overview', icon: 'i-mdi-view-dashboard' },
-  { slot: 'breakdowns', value: 'breakdowns', label: 'Breakdowns', icon: 'i-mdi-table-eye' },
-  { slot: 'trades', value: 'trades', label: 'Trades', icon: 'i-mdi-format-list-bulleted' },
+const { t } = useI18n();
+
+const resultTabs = computed<TabsItem[]>(() => [
+  {
+    slot: 'overview',
+    value: 'overview',
+    label: t('backtest.tabOverview'),
+    icon: 'i-mdi-view-dashboard',
+  },
+  {
+    slot: 'breakdowns',
+    value: 'breakdowns',
+    label: t('backtest.tabBreakdowns'),
+    icon: 'i-mdi-table-eye',
+  },
+  {
+    slot: 'trades',
+    value: 'trades',
+    label: t('backtest.tabTrades'),
+    icon: 'i-mdi-format-list-bulleted',
+  },
   {
     slot: 'charts',
     value: 'charts',
-    label: 'Charts',
+    label: t('backtest.tabCharts'),
     icon: 'i-mdi-chart-bell-curve-cumulative',
   },
   {
     slot: 'pair-chart',
     value: 'pair-chart',
-    label: 'Pair chart',
+    label: t('backtest.tabPairChart'),
     icon: 'i-mdi-chart-timeline-variant-shimmer',
   },
-];
+]);
 
 async function resetBacktest() {
   if (
     await confirm({
-      title: 'Reset backtest',
-      message: 'Unload all results from the UI and reset the backtest state on the server?',
+      title: t('backtest.reset'),
+      message: t('backtest.resetConfirm'),
     })
   ) {
     compareKeys.value = [];
@@ -158,7 +175,7 @@ const resultSelectItems = computed(() =>
               :disabled="!botStore.activeBot.canRunBacktest"
               @click="view = 'new'"
             >
-              New backtest
+              {{ t('backtest.newBacktest') }}
             </UButton>
             <div class="flex gap-1">
               <UButton
@@ -171,14 +188,14 @@ const resultSelectItems = computed(() =>
                 :disabled="!botStore.activeBot.canRunBacktest"
                 @click="showHistoryLoad = true"
               >
-                Load from disk
+                {{ t('backtest.loadFromDisk') }}
               </UButton>
-              <UTooltip text="Reset backtest">
+              <UTooltip :text="t('backtest.reset')">
                 <UButton
                   color="neutral"
                   variant="outline"
                   icon="i-mdi-replay"
-                  aria-label="Reset backtest"
+                  :aria-label="t('backtest.reset')"
                   :disabled="
                     botStore.activeBot.backtestRunning || !botStore.activeBot.canRunBacktest
                   "
@@ -187,7 +204,7 @@ const resultSelectItems = computed(() =>
               </UTooltip>
             </div>
             <BacktestRunningStatus />
-            <USeparator label="Results" />
+            <USeparator :label="t('backtest.results')" />
             <div class="grow min-h-0 overflow-y-auto">
               <BacktestResultSelect
                 v-model:compare-keys="compareKeys"
@@ -199,7 +216,7 @@ const resultSelectItems = computed(() =>
                 @update-result="botStore.activeBot.saveBacktestResultMetadata"
               />
               <p v-if="!hasBacktestResult" class="text-sm text-muted text-center p-2">
-                No results loaded yet.
+                {{ t('backtest.noResultsYet') }}
               </p>
             </div>
             <UButton
@@ -208,43 +225,46 @@ const resultSelectItems = computed(() =>
               :variant="view === 'compare' ? 'solid' : 'outline'"
               block
               :disabled="!canCompare"
-              :title="canCompare ? '' : 'Tick at least 2 results to compare them'"
+              :title="canCompare ? '' : t('backtest.compareHint')"
               @click="view = 'compare'"
             >
-              Compare ({{ Object.keys(compareResults).length }})
+              {{ t('backtest.compare', { count: Object.keys(compareResults).length }) }}
             </UButton>
           </div>
           <div v-else class="flex flex-col gap-1 grow min-h-0">
-            <UTooltip text="New backtest">
+            <UTooltip :text="t('backtest.newBacktest')">
               <UButton
                 icon="i-mdi-plus"
-                aria-label="New backtest"
+                :aria-label="t('backtest.newBacktest')"
                 :variant="view === 'new' ? 'solid' : 'outline'"
                 :disabled="!botStore.activeBot.canRunBacktest"
                 @click="view = 'new'"
               />
             </UTooltip>
-            <UTooltip v-if="botStore.activeBot.botFeatures.backtestHistory" text="Load from disk">
+            <UTooltip
+              v-if="botStore.activeBot.botFeatures.backtestHistory"
+              :text="t('backtest.loadFromDisk')"
+            >
               <UButton
                 icon="i-mdi-cloud-download"
-                aria-label="Load from disk"
+                :aria-label="t('backtest.loadFromDisk')"
                 color="neutral"
                 variant="outline"
                 :disabled="!botStore.activeBot.canRunBacktest"
                 @click="showHistoryLoad = true"
               />
             </UTooltip>
-            <UTooltip text="Reset backtest">
+            <UTooltip :text="t('backtest.reset')">
               <UButton
                 color="neutral"
                 variant="outline"
                 icon="i-mdi-delete"
-                aria-label="Reset backtest"
+                :aria-label="t('backtest.reset')"
                 :disabled="botStore.activeBot.backtestRunning || !botStore.activeBot.canRunBacktest"
                 @click="resetBacktest"
               />
             </UTooltip>
-            <UTooltip v-if="botStore.activeBot.backtestRunning" text="Backtest running">
+            <UTooltip v-if="botStore.activeBot.backtestRunning" :text="t('backtest.running')">
               <UIcon name="i-mdi-loading" class="animate-spin text-primary size-5 mx-auto" />
             </UTooltip>
           </div>
@@ -254,7 +274,7 @@ const resultSelectItems = computed(() =>
           color="neutral"
           variant="ghost"
           class="mt-auto self-start"
-          :aria-label="railCollapsed ? 'Expand result list' : 'Collapse result list'"
+          :aria-label="railCollapsed ? t('backtest.expandList') : t('backtest.collapseList')"
           @click="railCollapsed = !railCollapsed"
         />
       </aside>
@@ -266,7 +286,7 @@ const resultSelectItems = computed(() =>
           color="warning"
           variant="subtle"
           icon="i-mdi-alert"
-          title="Bot must be in webserver mode to enable Backtesting."
+          :title="t('backtest.needsWebserver')"
         />
         <!-- Mobile result selection -->
         <div class="flex md:hidden items-center gap-1">
@@ -280,7 +300,7 @@ const resultSelectItems = computed(() =>
           <UButton
             icon="i-mdi-plus"
             :disabled="!botStore.activeBot.canRunBacktest"
-            aria-label="New backtest"
+            :aria-label="t('backtest.newBacktest')"
             @click="view = 'new'"
           />
           <UButton
@@ -288,7 +308,7 @@ const resultSelectItems = computed(() =>
             icon="i-mdi-cloud-download"
             color="neutral"
             variant="outline"
-            aria-label="Load from disk"
+            :aria-label="t('backtest.loadFromDisk')"
             :disabled="!botStore.activeBot.canRunBacktest"
             @click="showHistoryLoad = true"
           />
@@ -296,7 +316,7 @@ const resultSelectItems = computed(() =>
             color="neutral"
             variant="outline"
             icon="i-mdi-delete"
-            aria-label="Reset backtest"
+            :aria-label="t('backtest.reset')"
             :disabled="botStore.activeBot.backtestRunning || !botStore.activeBot.canRunBacktest"
             @click="resetBacktest"
           />
@@ -304,14 +324,14 @@ const resultSelectItems = computed(() =>
         <BacktestRunningStatus class="md:hidden" />
 
         <template v-if="view === 'new'">
-          <h3 class="text-xl font-bold">New backtest</h3>
+          <h3 class="text-xl font-bold">{{ t('backtest.newBacktest') }}</h3>
           <BacktestRun :can-cancel="hasBacktestResult" @cancel="view = 'result'" />
         </template>
 
         <template v-else-if="view === 'compare' && canCompare">
           <div class="flex items-center gap-2">
             <h3 class="text-xl font-bold">
-              Comparing {{ Object.keys(compareResults).length }} results
+              {{ t('backtest.comparing', { count: Object.keys(compareResults).length }) }}
             </h3>
             <UButton
               class="ms-auto"
@@ -320,7 +340,7 @@ const resultSelectItems = computed(() =>
               icon="i-mdi-close"
               @click="view = 'result'"
             >
-              Exit comparison
+              {{ t('backtest.exitComparison') }}
             </UButton>
           </div>
           <BacktestResultComparison :backtest-results="compareResults" />
@@ -334,7 +354,11 @@ const resultSelectItems = computed(() =>
             <span class="text-muted text-sm">
               {{ botStore.activeBot.selectedBacktestResult.timeframe }}
               <template v-if="botStore.activeBot.selectedBacktestResult.timeframe_detail">
-                (detail {{ botStore.activeBot.selectedBacktestResult.timeframe_detail }})
+                ({{
+                  t('backtest.detail', {
+                    timeframe: botStore.activeBot.selectedBacktestResult.timeframe_detail,
+                  })
+                }})
               </template>
               · {{ timestampms(botStore.activeBot.selectedBacktestResult.backtest_start_ts) }} →
               {{ timestampms(botStore.activeBot.selectedBacktestResult.backtest_end_ts) }}
@@ -346,10 +370,10 @@ const resultSelectItems = computed(() =>
               variant="outline"
               icon="i-mdi-replay"
               :disabled="!botStore.activeBot.canRunBacktest"
-              title="Open the backtest form with the settings of this result"
+              :title="t('backtest.rerunHint')"
               @click="view = 'new'"
             >
-              Re-run with these settings
+              {{ t('backtest.rerun') }}
             </UButton>
           </div>
           <BacktestResultKpis :backtest-result="botStore.activeBot.selectedBacktestResult" />
@@ -392,11 +416,11 @@ const resultSelectItems = computed(() =>
         <UEmpty
           v-else
           icon="i-mdi-chart-box-outline"
-          title="No backtest result selected"
-          description="Run a new backtest or load a previous result from disk."
+          :title="t('backtest.noResultSelected')"
+          :description="t('backtest.noResultSelectedHint')"
           :actions="[
             {
-              label: 'New backtest',
+              label: t('backtest.newBacktest'),
               icon: 'i-mdi-plus',
               disabled: !botStore.activeBot.canRunBacktest,
               onClick: () => (view = 'new'),
@@ -404,7 +428,7 @@ const resultSelectItems = computed(() =>
             ...(botStore.activeBot.botFeatures.backtestHistory
               ? [
                   {
-                    label: 'Load from disk',
+                    label: t('backtest.loadFromDisk'),
                     icon: 'i-mdi-cloud-download',
                     color: 'neutral' as const,
                     variant: 'outline' as const,
@@ -420,7 +444,7 @@ const resultSelectItems = computed(() =>
 
     <UModal
       v-model:open="showHistoryLoad"
-      title="Load results from disk"
+      :title="t('backtest.loadResultsFromDisk')"
       :ui="{ content: 'sm:max-w-6xl' }"
     >
       <template #body>

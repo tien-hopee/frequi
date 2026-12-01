@@ -1,6 +1,8 @@
 import { ofetch } from 'ofetch';
 import { TimeSummaryCols, TimeSummaryOptions } from '@/types';
 import type { ThemeName, UiVersion } from '@/types';
+import { detectInitialLocale } from '@/i18n';
+import type { AppLocale } from '@/i18n';
 import { FtWsMessageTypes } from '@/types/wsMessageTypes';
 
 export enum OpenTradeVizOptions {
@@ -23,6 +25,7 @@ export const useSettingsStore = defineStore(
     const timezone = ref('UTC');
     const backgroundSync = ref(true);
     const currentTheme = ref('dark' as ThemeName);
+    const locale = ref<AppLocale>(detectInitialLocale(navigator.languages ?? []));
     const useHeikinAshiCandles = ref(false);
     const showMarkArea = ref(true);
     const useReducedPairCalls = ref(true);
@@ -65,6 +68,7 @@ export const useSettingsStore = defineStore(
       timezone,
       backgroundSync,
       currentTheme,
+      locale,
       useHeikinAshiCandles,
       showMarkArea,
       useReducedPairCalls,

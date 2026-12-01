@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { en as uiEn, vi as uiVi } from '@nuxt/ui/locale';
+import { isAppLocale, setI18nLocale } from '@/i18n';
+
 const settingsStore = useSettingsStore();
 const colorStore = useColorStore();
 onMounted(() => {
@@ -9,6 +12,11 @@ onMounted(() => {
 watchEffect(() => {
   document.documentElement.classList.toggle('dark', settingsStore.isDarkTheme);
 });
+// A value persisted by an older or tampered build falls back to English.
+watchEffect(() => {
+  setI18nLocale(isAppLocale(settingsStore.locale) ? settingsStore.locale : 'en');
+});
+const uiLocale = computed(() => (settingsStore.locale === 'vi' ? uiVi : uiEn));
 watch(
   () => settingsStore.timezone,
   (tz) => {
@@ -19,7 +27,7 @@ watch(
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="uiLocale">
     <div id="app" class="flex flex-col h-dvh" :style="colorStore.cssVars">
       <NavBar />
       <BodyLayout class="grow overflow-auto" />

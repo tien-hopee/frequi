@@ -19,6 +19,9 @@ try {
 export default defineConfig({
   define: {
     __COMMIT_HASH__: JSON.stringify(commitHash),
+    __VUE_I18N_FULL_INSTALL__: true,
+    __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_PROD_DEVTOOLS__: false,
   },
   plugins: [
     // Must be registered before the Vue plugin so it can transform route blocks.
@@ -65,7 +68,7 @@ export default defineConfig({
         },
       },
       autoImport: {
-        imports: ['vue', 'vue-router', '@vueuse/core', 'pinia'],
+        imports: ['vue', 'vue-router', '@vueuse/core', 'pinia', 'vue-i18n'],
         dts: 'src/auto-imports.d.ts',
         dirs: ['src/composables', 'src/stores', 'src/utils/**'],
         vueTemplate: true,
